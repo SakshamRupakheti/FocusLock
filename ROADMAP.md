@@ -21,7 +21,7 @@ This is a list of proposed work and evidence needed for release. The stages indi
 
 ## First contributions
 
-- [ ] Add a test that an unselected service stays accessible while a selected one is blocked.
+- [x] Add a test that an unselected service stays accessible while a selected one is blocked.
 - [ ] Add synthetic QR image tests for a valid code, a rotated code and an unreadable image. Generate disposable values in the test.
 - [ ] Add keyboard-only checks for starting, joining, leaving and disconnecting. Document results at narrow viewport widths.
 - [ ] Expand signal math tests to cover different reference powers and outlier values without requiring hardware.

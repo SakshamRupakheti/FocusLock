@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { WebSocket, WebSocketServer } from "ws";
 import QR from "qrcode";
-import { token, seal, open } from "./crypto.ts";
+import { token, seal, open, acceptsLink } from "./crypto.ts";
 import { valid, distance, privateIP } from "./shared.ts";
 // Serve the project we launched, even when invoked from another directory.
 process.chdir(import.meta.dirname);
@@ -336,9 +336,7 @@ server.on("upgrade", (req, socket, head) => {
     const deadline = setTimeout(() => s.terminate(), 5000);
     s.once("message", (b) => {
       if (
-        ui
-          ? b.toString() !== admin
-          : !code || now() >= codeEnd || b.toString() !== code
+        ui ? b.toString() !== admin : !acceptsLink(code, codeEnd, b.toString())
       )
         return s.terminate();
       clearTimeout(deadline);

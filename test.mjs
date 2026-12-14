@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { open, seal, token } from "./crypto.ts";
+import { open, seal, token, acceptsLink } from "./crypto.ts";
+test("link codes must be current and exact, including the expiry boundary", () => {
+  const code = token();
+  assert(acceptsLink(code, 1000, code, 999));
+  assert(!acceptsLink(code, 1000, code, 1000));
+  assert(!acceptsLink(code, 1000, code, 1001));
+  assert(!acceptsLink(code, 1000, token(), 999));
+  assert(!acceptsLink("", 1000, "", 999));
+  assert(!acceptsLink(code, 1000, "🌍".repeat(43), 999));
+});
 import { distance, valid, sites } from "./shared.ts";
 test("authenticated messages reject tampering and wrong key", () => {
   const k = token(),

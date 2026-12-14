@@ -10,6 +10,7 @@
     "test": "node build.mjs && node --test test.mjs && node group.mjs",
     "build": "node build.mjs",
     "start": "node launch.mjs",
+    "study": "node study.mjs",
     "open": "node launch.mjs --open",
     "test:browser": "node build.mjs && node browser.mjs",
     "check": "tsc --noEmit --module esnext --moduleResolution bundler --target esnext --jsx react-jsx --allowImportingTsExtensions --skipLibCheck style.d.ts server.ts app.tsx worker.ts"

@@ -1,6 +1,12 @@
 import { sites, valid } from "./shared.ts";
 declare const chrome: any;
+declare const TEST_SOCKET: string | undefined;
+const gateway =
+  typeof TEST_SOCKET === "undefined" ? "ws://127.0.0.1:4377" : TEST_SOCKET;
 let socket: WebSocket | undefined;
+let accepted = false;
+let linkStatus = "Disconnected";
+let ruleError = false;
 let queue = Promise.resolve();
 const { alarms, storage, declarativeNetRequest: dnr } = chrome;
 function apply(p: any) {
@@ -31,14 +37,21 @@ function apply(p: any) {
         await alarms.create("expiry", { when: p.end });
       }
       await dnr.updateSessionRules({ removeRuleIds: [1], addRules: rules });
+      ruleError = false;
       if (!active) {
         await storage.session.clear();
         await alarms.clear("expiry");
       }
     })
-    .catch(() => {
+    .catch(async () => {
+      ruleError = true;
       socket?.close();
-      return dnr.updateSessionRules({ removeRuleIds: [1] });
+      try {
+        await dnr.updateSessionRules({ removeRuleIds: [1] });
+        await storage.session.remove("end");
+      } catch {
+        // Keep the recovery alarm and deadline if removal failed.
+      }
     });
 }
 async function recover() {
@@ -48,28 +61,73 @@ async function recover() {
 }
 alarms.onAlarm.addListener(recover);
 recover();
-chrome.runtime.onMessage.addListener((m: any, _sender: any, reply: any) => {
+chrome.runtime.onMessage.addListener((m: any, sender: any, reply: any) => {
+  if (sender.id !== chrome.runtime.id) return;
   if (m.action === "status") {
-    storage.session
-      .get("end")
-      .then(({ end }: any) =>
-        reply(
-          (socket?.readyState === 1 ? "Connected" : "Disconnected") +
-            (end
-              ? " · Filtering until " + new Date(end).toLocaleTimeString()
-              : ""),
+    queue.then(() =>
+      storage.session
+        .get("end")
+        .then(({ end }: any) =>
+          reply(
+            (ruleError
+              ? "Rule update failed. Disconnect or disable FocusLock."
+              : linkStatus) +
+              (end
+                ? " · Filtering until " + new Date(end).toLocaleTimeString()
+                : ""),
+          ),
         ),
-      );
+    );
     return true;
   }
-  socket?.close();
-  socket = undefined;
-  apply(null);
-  if (m.action === "link" && /^[-_a-zA-Z0-9]{43}$/.test(m.code)) {
-    const s = (socket = new WebSocket("ws://127.0.0.1:4377"));
-    s.onopen = () => s.send(m.code);
+  if (m.action === "leave") {
+    const old = socket;
+    socket = undefined;
+    accepted = false;
+    linkStatus = "Disconnected";
+    old?.close();
+    apply(null);
+    reply("OK");
+    return;
+  }
+  if (
+    m.action === "link" &&
+    !socket &&
+    typeof m.code === "string" &&
+    /^[-_a-zA-Z0-9]{43}$/.test(m.code)
+  ) {
+    linkStatus = "Connecting…";
+    const s = (socket = new WebSocket(gateway));
+    const timeout = setTimeout(() => s.close(), 7000);
+    s.onopen = () => {
+      s.send(m.code);
+      s.onopen = null;
+    };
+    s.onclose = () => {
+      clearTimeout(timeout);
+      if (socket !== s) return;
+      linkStatus = accepted
+        ? "Disconnected"
+        : "Link failed. Check the server and generate a fresh code.";
+      socket = undefined;
+      accepted = false;
+    };
     s.onmessage = (e) => {
-      if (socket === s) apply(JSON.parse(e.data));
+      if (socket !== s) return;
+      try {
+        const policy = JSON.parse(e.data);
+        if (
+          policy !== null &&
+          (!valid(policy.apps) || !Number.isSafeInteger(policy.end))
+        )
+          throw Error();
+        clearTimeout(timeout);
+        accepted = true;
+        linkStatus = "Connected";
+        apply(policy);
+      } catch {
+        s.close();
+      }
     };
   }
   reply("OK");

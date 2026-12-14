@@ -1,5 +1,23 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 export const token = () => randomBytes(32).toString("base64url");
+export function acceptsLink(
+  code: string,
+  deadline: number,
+  candidate: string,
+  now = Date.now(),
+) {
+  return (
+    now < deadline &&
+    /^[-_a-zA-Z0-9]{43}$/.test(candidate) &&
+    code.length === 43 &&
+    timingSafeEqual(Buffer.from(code, "ascii"), Buffer.from(candidate, "ascii"))
+  );
+}
 export function seal(key: string, value: unknown) {
   const iv = randomBytes(12),
     c = createCipheriv("aes-256-gcm", Buffer.from(key, "base64url"), iv);

@@ -43,7 +43,7 @@ This example uses a fictional domain in an isolated test. It demonstrates the fu
    ```
 
 3. Run `npm run check` and `npm test`. [app.tsx](app.tsx) lists the keys, [server.ts](server.ts) checks accepted names, and [worker.ts](worker.ts) expands each selected name into domains. Keep the service key stable across devices. A peer with an older list can reject a session that contains the new name.
-4. Stop any running dashboard before starting the [browser test](#exercise-the-browser). The test derives navigation targets from the service catalog. Look for a successful block of `studyfeed.test`, an allowed unrelated fixture and successful access after expiry. The test profile maps hostnames to its own local server. A DNS error in a normal browser would tell you nothing about filtering.
+4. Run the [browser test](#exercise-the-browser). The test derives navigation targets from the service catalog. Look for a successful block of `studyfeed.test`, an allowed unrelated fixture and successful access after expiry. The test profile maps hostnames to its own local server. A DNS error in a normal browser would tell you nothing about filtering.
 5. Rebuild and reload the dashboard and extension. Check that you can select the service alone, deselect it and start a session for the original services. Restore the example changes when finished, or adapt them into a focused patch with evidence for the new domains.
 
 ## Exercise the browser
@@ -67,7 +67,7 @@ The test creates a temporary profile with the unpacked extension and uses a loca
 | Dashboard and accessibility | Type checking and browser interaction cover part of the UI | Check keyboard navigation, a narrow window, visible focus, timer limits, missing server and an unlinked browser. |
 | BLE or native code | A signal calculation can run without hardware. The Swift sketch is outside the npm build. | Report device and OS, test conditions, measured behavior and recovery. Keep unverified support labeled experimental. |
 
-The group integration test reserves loopback ports 14377–14379. The default dashboard uses 4377, with 4378 for accepting group invitations. A successful build establishes that the bundles were created. Platform support needs actual filtering and restoration evidence.
+The group integration test reserves loopback ports 14377–14379. The browser test uses 14381 and a separate extension bundle. It checks wrong and reused codes, selected and unselected sites, popup disconnect, offline expiry and dashboard reconnection. The default dashboard uses 4377, with 4378 for accepting group invitations. A successful build establishes that the bundles were created. Platform support needs actual filtering and restoration evidence.
 
 ## Submit a change
 

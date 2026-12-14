@@ -22,8 +22,22 @@ Install [Node.js](https://nodejs.org/) 24.15 or later with npm. The tested runti
 ### Windows shortcut
 
 1. [Download the source ZIP](https://github.com/SakshamRupakheti/FocusLock/archive/refs/heads/main.zip) and choose **Extract All**.
-2. Double-click **Start-FocusLock.cmd** in the extracted folder. The first launch installs the runtime dependencies from the lockfile. Subsequent launches reuse them.
-3. Leave the console open. The dashboard opens at [http://127.0.0.1:4377/](http://127.0.0.1:4377/). If another copy is already running, the launcher uses it.
+2. Choose one of the launchers in the extracted folder. Leave its console open.
+
+| Launcher | When to use it |
+| --- | --- |
+| [Study-Browser.cmd](Study-Browser.cmd) | Open a **separate, temporary Chromium window** with FocusLock linked automatically. The first run installs development dependencies and a large Playwright browser download. |
+| [Start-FocusLock.cmd](Start-FocusLock.cmd) | Use the timer or [link a regular browser profile manually](#link-a-browser). The first launch installs only runtime dependencies. |
+
+Both use [the same local dashboard](http://127.0.0.1:4377/). A dashboard can control several linked profiles, even when you open it from a different browser. **Only linked profiles filter sites.** Opening the dashboard in Edge does not link Edge.
+
+### Using the study window
+
+Run the study launcher while the timer is idle. It starts a server if necessary, opens Chrome for Testing and sends a single-use code directly to the bundled extension. Look for the connected browser count, choose your sites and press **Start focus**. Open study tabs in that same window. The launcher leaves your regular browser profile alone.
+
+This is an optional test-browser environment. Use it for study pages you can visit without sensitive logins. It runs under Playwright with a fresh profile and is not your daily browser. Save your work before closing. Browser data is temporary and the window is not intended to preserve sign-ins. Close the study browser to disconnect, or use **Disconnect & restore access** in the extension. A server started by the study launcher exits with the window. A pre-existing server keeps running. Launch again after the eight-hour link expires. Existing sessions on other devices keep their original deadline if the host disappears.
+
+From a full development install, the equivalent commands are `npx playwright install chromium --no-shell` once, then `npm run study`. The study window uses normal HTTPS checks. The offline fixtures described below run only during tests.
 
 ### Terminal setup
 
@@ -88,6 +102,6 @@ npx playwright install chromium --no-shell
 npm run test:browser
 ```
 
-Stop your regular server before the browser test. Allow roughly 90 seconds. The test uses an isolated temporary browser profile, maps test hosts to loopback and accepts a temporary TLS certificate in that profile. The group test uses loopback ports 14377–14379. Run npm start again after edits. Load only the extension directory.
+Allow a few minutes for the browser test. Its own server uses loopback port 14381. The test uses an isolated temporary browser profile, maps test hosts to loopback and accepts a temporary TLS certificate in that profile. The group test uses loopback ports 14377–14379. Run npm start again after edits. Load only the extension directory.
 
 See [architecture](ARCHITECTURE.md), [security](SECURITY.md), [contributing](CONTRIBUTING.md) and [roadmap](ROADMAP.md).

@@ -21,10 +21,12 @@
   }
 </style>
 <h2>FocusLock</h2>
-<p id="status"></p>
-<input type="password" placeholder="Paste dashboard link code" /><button
-  id="link"
->
-  Connect for 8 hours</button
+<p id="status" role="status"></p>
+<input
+  type="password"
+  autocomplete="off"
+  aria-label="Browser link code"
+  placeholder="Paste dashboard link code"
+/><button id="link">Connect for 8 hours</button
 ><button id="leave">Disconnect & restore access</button>
 <script src="popup.js"></script>
