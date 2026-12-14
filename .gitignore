@@ -1,0 +1,10 @@
+node_modules/
+dist/
+extension/worker.js
+*.zip
+.DS_Store
+.env
+.env.*
+*.log
+playwright-report/
+test-results/

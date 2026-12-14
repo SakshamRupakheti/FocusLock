@@ -1,0 +1,46 @@
+{
+  "name": "focuslock",
+  "version": "0.1.0",
+  "description": "Local-first study timer with voluntary group sessions and temporary Chromium site filtering.",
+  "private": true,
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "test": "node build.mjs && node --test test.mjs && node group.mjs",
+    "build": "node build.mjs",
+    "start": "node launch.mjs",
+    "open": "node launch.mjs --open",
+    "test:browser": "node build.mjs && node browser.mjs",
+    "check": "tsc --noEmit --module esnext --moduleResolution bundler --target esnext --jsx react-jsx --allowImportingTsExtensions --skipLibCheck style.d.ts server.ts app.tsx worker.ts"
+  },
+  "keywords": [
+    "focus",
+    "productivity",
+    "study",
+    "local-first",
+    "chromium-extension"
+  ],
+  "author": "FocusLock contributors",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2",
+    "selfsigned": "^5.5.0"
+  }
+}
